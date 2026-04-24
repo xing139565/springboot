@@ -1,0 +1,28 @@
+# ========================
+# 📦 Python 项目 Git 忽略清单
+# ========================
+
+# 1. 虚拟环境 (绝对不能提交！)
+# 这就像前端的 node_modules，里面全都是第三方库的代码，体积很大且每个人的操作系统可能不一样。
+# 别人 clone 代码后，只需要运行 pip install -r requirements.txt 重新生成即可。
+venv/
+env/
+ENV/
+
+# 2. 编译缓存 (不需要提交)
+# 就像前端 webpack 打包产生的 dist 或 .cache 文件夹
+# Python 运行代码时会自动生成这些预编译文件来加速后续启动
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 3. 编辑器/IDE 配置 (不需要提交)
+# 每个人的编辑器配置和习惯不同，避免互相覆盖
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 4. 操作系统缓存文件 (不需要提交)
+.DS_Store
+Thumbs.db

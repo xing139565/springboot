@@ -90,6 +90,9 @@ public class DishService {
         if (dish.getPrice() != null && dish.getPrice() < 0) {
             throw new IllegalArgumentException("菜品价格不能为负数！");
         }
+        if(dish.getName() != null) {
+            throw new IllegalArgumentException("菜品名称不能为空！");
+        }
 
         // TODO: 可以在这里加更多业务逻辑
         // - 检查菜品名称是否已存在
