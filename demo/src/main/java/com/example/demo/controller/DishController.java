@@ -1,13 +1,18 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.DishDTO;
 import com.example.demo.entity.Dish;
 import com.example.demo.service.DishService;
+import com.example.demo.util.DishConverter;
+import com.example.demo.vo.DishVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * ==================================
@@ -131,5 +136,143 @@ public class DishController {
         dishService.deleteDish(id);
         // 204 No Content：删除成功，没有返回数据
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * 【接口 5】更新菜品
+     *
+     * HTTP: PUT /api/dishes/{id}
+     *
+     * 前端调用：
+     * axios.put('/api/dishes/3', {
+     *   name: "宫保鸡丁",
+     *   price: 35.0,
+     *   description: "新改良版"
+     * })
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<Dish> updateDish(@PathVariable Long id, @RequestBody Dish dish) {
+        Dish updatedDish = dishService.updateDish(id, dish);
+        return ResponseEntity.ok(updatedDish);
+    }
+
+    /**
+     * 【接口 6】搜索菜品
+     *
+     * HTTP: GET /api/dishes/search?keyword=鱼香
+     *
+     * 前端调用：
+     * axios.get('/api/dishes/search?keyword=鱼香')
+     */
+    @GetMapping("/search")
+    public List<Dish> searchDishes(@RequestParam String keyword) {
+        return dishService.searchDishesByName(keyword);
+    }
+
+    /**
+     * 【接口 7】按价格筛选菜品
+     *
+     * HTTP: GET /api/dishes/price-less-than?maxPrice=30
+     *
+     * 前端调用：
+     * axios.get('/api/dishes/price-less-than?maxPrice=30')
+     */
+    @GetMapping("/price-less-than")
+    public List<Dish> getDishesByPriceLessThan(@RequestParam Double maxPrice) {
+        return dishService.getDishesByPriceLessThan(maxPrice);
+    }
+
+    /**
+     * 【接口 8】按价格排序的菜品
+     *
+     * HTTP: GET /api/dishes/sorted-by-price
+     *
+     * 前端调用：
+     * axios.get('/api/dishes/sorted-by-price')
+     */
+    @GetMapping("/sorted-by-price")
+    public List<Dish> getAllDishesSortedByPrice() {
+        return dishService.getAllDishesSortedByPrice();
+    }
+
+    /**
+     * 【接口 9】分页查询菜品
+     *
+     * HTTP: GET /api/dishes/page?page=0&size=10
+     *
+     * 前端调用：
+     * axios.get('/api/dishes/page?page=0&size=10')
+     */
+    @GetMapping("/page")
+    public Page<Dish> getDishesByPage(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+        return dishService.getDishesByPage(page, size);
+    }
+
+    // ==================== 使用 DTO 和 VO 的示例接口 ====================
+
+    /**
+     * 【接口 10】使用 DTO 创建菜品
+     *
+     * HTTP: POST /api/dishes/with-dto
+     *
+     * 前端调用：
+     * axios.post('/api/dishes/with-dto', {
+     *   name: "宫保鸡丁",
+     *   price: 32.0,
+     *   description: "香辣可口"
+     * })
+     *
+     * 【好处】
+     * - DTO 有校验注解，会自动检查数据
+     * - 前端不能传 id，防止被篡改
+     */
+    @PostMapping("/with-dto")
+    public DishVO createDishWithDTO(@RequestBody DishDTO dto) {
+        // 1. DTO → Entity
+        Dish dish = DishConverter.toEntity(dto);
+        // 2. 保存到数据库
+        Dish savedDish = dishService.createNewDish(dish);
+        // 3. Entity → VO，返回给前端
+        return DishConverter.toVO(savedDish);
+    }
+
+    /**
+     * 【接口 11】获取所有菜品（使用 VO）
+     *
+     * HTTP: GET /api/dishes/with-vo
+     *
+     * 【返回数据示例】
+     * {
+     *   "id": 1,
+     *   "name": "鱼香肉丝",
+     *   "price": 28.0,
+     *   "description": "酸甜口味，下饭神器",
+     *   "isTodaySpecial": true,  // ← 额外字段！
+     *   "priceRange": "实惠"     // ← 额外字段！
+     * }
+     */
+    @GetMapping("/with-vo")
+    public List<DishVO> getAllDishesWithVO() {
+        List<Dish> dishes = dishService.getAllDishes();
+        // 把 List<Dish> 转换成 List<DishVO>
+        return dishes.stream()
+                     .map(DishConverter::toVO)
+                     .collect(Collectors.toList());
+    }
+
+    /**
+     * 【接口 12】获取单个菜品（使用 VO）
+     *
+     * HTTP: GET /api/dishes/with-vo/{id}
+     */
+    @GetMapping("/with-vo/{id}")
+    public ResponseEntity<DishVO> getDishByIdWithVO(@PathVariable Long id) {
+        Optional<Dish> dish = dishService.getDishById(id);
+        // Entity → VO
+        return dish.map(d -> ResponseEntity.ok(DishConverter.toVO(d)))
+                   .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

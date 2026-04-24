@@ -3,6 +3,10 @@ package com.example.demo.service;
 import com.example.demo.entity.Dish;
 import com.example.demo.repository.DishRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -90,7 +94,7 @@ public class DishService {
         if (dish.getPrice() != null && dish.getPrice() < 0) {
             throw new IllegalArgumentException("菜品价格不能为负数！");
         }
-        if(dish.getName() != null) {
+        if(dish.getName() == null || dish.getName().trim().isEmpty()) {
             throw new IllegalArgumentException("菜品名称不能为空！");
         }
 
@@ -117,5 +121,86 @@ public class DishService {
      */
     public void deleteDish(Long id) {
         dishRepository.deleteById(id);
+    }
+
+    /**
+     * 【业务 5】更新菜品
+     *
+     * @param id   要更新的菜品 ID
+     * @param dish 更新的菜品信息
+     * @return 更新后的菜品
+     *
+     * 类比：店长说"把宫保鸡丁的价格改成 35 元"
+     */
+    public Dish updateDish(Long id, Dish dish) {
+        // 1. 先查找原来的菜品
+        Dish existingDish = dishRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("菜品不存在！"));
+
+        // 2. 校验新数据
+        if (dish.getPrice() != null && dish.getPrice() < 0) {
+            throw new IllegalArgumentException("菜品价格不能为负数！");
+        }
+        if (dish.getName() == null || dish.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("菜品名称不能为空！");
+        }
+
+        // 3. 更新字段（ID 不变！）
+        existingDish.setName(dish.getName());
+        existingDish.setPrice(dish.getPrice());
+        existingDish.setDescription(dish.getDescription());
+
+        // 4. 保存并返回
+        return dishRepository.save(existingDish);
+    }
+
+    /**
+     * 【业务 6】按名称搜索菜品
+     *
+     * @param keyword 搜索关键词
+     * @return 匹配的菜品列表
+     *
+     * 类比：客人说"给我找所有带'鱼'字的菜"
+     */
+    public List<Dish> searchDishesByName(String keyword) {
+        return dishRepository.findByNameContaining(keyword);
+    }
+
+    /**
+     * 【业务 7】按价格筛选菜品
+     *
+     * @param maxPrice 最高价格
+     * @return 价格低于 maxPrice 的菜品
+     *
+     * 类比：客人说"给我找所有 30 元以下的菜"
+     */
+    public List<Dish> getDishesByPriceLessThan(Double maxPrice) {
+        return dishRepository.findByPriceLessThan(maxPrice);
+    }
+
+    /**
+     * 【业务 8】按价格升序获取所有菜品
+     *
+     * @return 按价格从低到高排序的菜品
+     *
+     * 类比：客人说"给我看菜单，便宜的在前"
+     */
+    public List<Dish> getAllDishesSortedByPrice() {
+        return dishRepository.findAllByOrderByPriceAsc();
+    }
+
+    /**
+     * 【业务 9】分页查询菜品
+     *
+     * @param page 第几页（从 0 开始）
+     * @param size 每页几条
+     * @return 分页数据
+     *
+     * 类比：菜单每页显示 10 道菜，翻页查看
+     */
+    public Page<Dish> getDishesByPage(int page, int size) {
+        // 创建分页对象，按 ID 升序排列
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+        return dishRepository.findAll(pageable);
     }
 }
