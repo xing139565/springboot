@@ -1,6 +1,8 @@
 package com.example.demo.repository;
 
 import com.example.demo.entity.Dish;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -42,17 +44,28 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
 
     // ==================== 自定义查询 ====================
     // 如果想要自定义查询，在这里声明方法名，Spring Data JPA 会自动实现
-    // 示例：
-    //
-    // /**
-    //  * 根据菜品名称模糊查询
-    //  * 类比：SELECT * FROM dishes WHERE name LIKE '%鱼香%'
-    //  */
-    // List<Dish> findByNameContaining(String name);
-    //
-    // /**
-    //  * 查询价格低于某个值的菜品
-    //  * 类比：SELECT * FROM dishes WHERE price < 30
-    //  */
-    // List<Dish> findByPriceLessThan(Double price);
+
+    /**
+     * 根据菜品名称模糊查询
+     * 类比：SELECT * FROM dishes WHERE name LIKE '%鱼香%'
+     */
+    java.util.List<Dish> findByNameContaining(String name);
+
+    /**
+     * 查询价格低于某个值的菜品
+     * 类比：SELECT * FROM dishes WHERE price < 30
+     */
+    java.util.List<Dish> findByPriceLessThan(Double price);
+
+    /**
+     * 按价格升序查询所有菜品
+     * 类比：SELECT * FROM dishes ORDER BY price ASC
+     */
+    java.util.List<Dish> findAllByOrderByPriceAsc();
+
+    /**
+     * 分页查询所有菜品（内置方法，无需定义，但我们可以在这里说明）
+     */
+    @Override
+    Page<Dish> findAll(Pageable pageable);
 }

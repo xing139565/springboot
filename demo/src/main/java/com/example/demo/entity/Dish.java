@@ -68,6 +68,25 @@ public class Dish {
     private String description;
 
     /**
+     * 【进货成本】
+     * - 🔴 敏感字段！不能给前端看！
+     * - 只能在内部使用，用于计算利润
+     *
+     * 类比：一份鱼香肉丝的成本是 12 元
+     */
+    @Column(nullable = false)
+    private Double costPrice;
+
+    /**
+     * 【后厨备注】
+     * - 🔴 内部字段！不能让前端改！
+     * - 厨师用的备注，客人看不到
+     *
+     * 类比：这道菜需要多炒 2 分钟
+     */
+    private String kitchenNote;
+
+    /**
      * 【无参构造函数】
      * JPA 强制要求！从数据库查数据时，先创建空对象，再用 setters 填数据
      */
@@ -82,6 +101,18 @@ public class Dish {
         this.name = name;
         this.price = price;
         this.description = description;
+    }
+
+    /**
+     * 【完整的带参构造函数】
+     * 包含所有字段
+     */
+    public Dish(String name, Double price, String description, Double costPrice, String kitchenNote) {
+        this.name = name;
+        this.price = price;
+        this.description = description;
+        this.costPrice = costPrice;
+        this.kitchenNote = kitchenNote;
     }
 
     // ==================== Getters 和 Setters ====================
@@ -121,5 +152,21 @@ public class Dish {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Double getCostPrice() {
+        return costPrice;
+    }
+
+    public void setCostPrice(Double costPrice) {
+        this.costPrice = costPrice;
+    }
+
+    public String getKitchenNote() {
+        return kitchenNote;
+    }
+
+    public void setKitchenNote(String kitchenNote) {
+        this.kitchenNote = kitchenNote;
     }
 }
