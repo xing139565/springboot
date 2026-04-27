@@ -23,3 +23,12 @@ class DishResponse(DishCreate):
         # 这个魔法配置让 Pydantic 能够看懂 SQLAlchemy 的数据库模型 (models.Dish)
         # 直接把数据库查出来的对象，自动转换成前端需要的这套 JSON 格式
         from_attributes = True
+
+# 3. 专门用于前端展示的视图对象 (VO)
+# 对标 Java 的 com.example.demo.vo.DishVO
+class DishVO(DishResponse):
+    is_today_special: bool = Field(False, description="是否是今日特价菜")
+    price_range: str = Field(..., description="价格区间（实惠/中等/较贵）")
+
+    class Config:
+        from_attributes = True

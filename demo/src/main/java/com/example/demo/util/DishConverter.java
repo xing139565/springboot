@@ -40,7 +40,11 @@ public class DishConverter {
             dto.getPrice(),
             dto.getDescription()
         );
-        // costPrice 和 kitchenNote 在 Service 层设置，或者有默认值
+        // ⚠️ costPrice 和 kitchenNote 是必填字段！给默认值
+        // costPrice 默认为价格的 60%（成本价）
+        dish.setCostPrice(dto.getPrice() * 0.6);
+        // kitchenNote 默认为空字符串
+        dish.setKitchenNote("");
         return dish;
     }
 

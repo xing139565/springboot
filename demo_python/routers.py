@@ -64,3 +64,80 @@ def delete_dish(dish_id: int, db: Session = Depends(get_db)):
     if not success:
         raise HTTPException(status_code=404, detail="没找到这道菜，无法下架！")
     return {"message": "这道菜已经从菜单上划掉了！"}
+
+# 【接口 5】更新菜品 (PUT请求)
+# 对标 Java: @PutMapping("/{id}")
+@router.put("/{dish_id}", response_model=schemas.DishResponse)
+def update_dish(dish_id: int, dish: schemas.DishCreate, db: Session = Depends(get_db)):
+    return crud.update_dish(db=db, dish_id=dish_id, dish=dish)
+
+# 【接口 6】搜索菜品
+# 对标 Java: @GetMapping("/search")
+@router.get("/search/", response_model=List[schemas.DishResponse])
+def search_dishes(keyword: str, db: Session = Depends(get_db)):
+    return crud.search_dishes_by_name(db, keyword)
+
+# 【接口 7】按价格筛选菜品
+# 对标 Java: @GetMapping("/price-less-than")
+@router.get("/price-less-than/", response_model=List[schemas.DishResponse])
+def get_dishes_by_price_less_than(maxPrice: float, db: Session = Depends(get_db)):
+    return crud.get_dishes_by_price_less_than(db, maxPrice)
+
+# 【接口 8】按价格排序的菜品
+# 对标 Java: @GetMapping("/sorted-by-price")
+@router.get("/sorted-by-price/", response_model=List[schemas.DishResponse])
+def get_all_dishes_sorted_by_price(db: Session = Depends(get_db)):
+    return crud.get_all_dishes_sorted_by_price(db)
+
+# 【接口 9】分页查询菜品
+# 对标 Java: @GetMapping("/page")
+@router.get("/page/", response_model=List[schemas.DishResponse])
+def get_dishes_by_page(page: int = 0, size: int = 10, db: Session = Depends(get_db)):
+    return crud.get_dishes_by_page(db, page, size)
+
+# ==================== 使用 DTO 和 VO 的示例接口 ====================
+
+def convert_to_vo(dish) -> schemas.DishVO:
+    """内部辅助方法：将数据库模型转换为 VO，补充额外字段"""
+    is_special = (dish.name == "鱼香肉丝")
+    
+    if dish.price < 30:
+        price_range = "实惠"
+    elif dish.price < 50:
+        price_range = "中等"
+    else:
+        price_range = "较贵"
+        
+    # Pydantic 提供了一个直接从 ORM 对象构建的方法 from_orm / model_validate
+    # 这里为了手动加上字段，我们可以将 ORM 转化为 dict 然后添加
+    dish_dict = {
+        "id": dish.id,
+        "name": dish.name,
+        "price": dish.price,
+        "description": dish.description,
+        "is_today_special": is_special,
+        "price_range": price_range
+    }
+    return schemas.DishVO(**dish_dict)
+
+# 【接口 10】使用 DTO 创建菜品
+# 其实在 Python 里面，我们在 create_dish 中使用的 schemas.DishCreate 本身就是 DTO
+@router.post("/with-dto/", response_model=schemas.DishVO)
+def create_dish_with_dto(dto: schemas.DishCreate, db: Session = Depends(get_db)):
+    # 接收 DTO，存入数据库，返回 VO
+    saved_dish = crud.create_dish(db=db, dish=dto)
+    return convert_to_vo(saved_dish)
+
+# 【接口 11】获取所有菜品（使用 VO）
+@router.get("/with-vo/", response_model=List[schemas.DishVO])
+def get_all_dishes_with_vo(db: Session = Depends(get_db)):
+    dishes = crud.get_all_dishes(db)
+    return [convert_to_vo(d) for d in dishes]
+
+# 【接口 12】获取单个菜品（使用 VO）
+@router.get("/with-vo/{dish_id}", response_model=schemas.DishVO)
+def get_dish_by_id_with_vo(dish_id: int, db: Session = Depends(get_db)):
+    dish = crud.get_dish_by_id(db, dish_id)
+    if not dish:
+        raise HTTPException(status_code=404, detail="哎呀，没找到这道菜！")
+    return convert_to_vo(dish)

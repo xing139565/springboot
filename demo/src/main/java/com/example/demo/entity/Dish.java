@@ -74,7 +74,6 @@ public class Dish {
      *
      * 类比：一份鱼香肉丝的成本是 12 元
      */
-    @Column(nullable = false)
     private Double costPrice;
 
     /**

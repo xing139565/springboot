@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 import models
 import schemas
+from exceptions import IllegalArgumentException
 
 # ========================
 # 🧑‍🍳 餐厅主厨 + 仓管员合体 (CRUD 操作)
@@ -31,8 +32,20 @@ def create_dish(db: Session, dish: schemas.DishCreate):
     主厨：研发新菜，让仓管员存到数据库里 
     (对标 Java: dishRepository.save(dish))
     """
+    # ==================== 业务校验 ====================
+    if dish.price < 0:
+        raise IllegalArgumentException("菜品价格不能为负数！")
+    if not dish.name or not dish.name.strip():
+        raise IllegalArgumentException("菜品名称不能为空！")
+
     # 1. 拿前端传来的 JSON 数据 (dish)，实例化一个对应的“数据库实体模型” (models.Dish)
-    db_dish = models.Dish(name=dish.name, price=dish.price, description=dish.description)
+    db_dish = models.Dish(
+        name=dish.name, 
+        price=dish.price, 
+        description=dish.description,
+        cost_price=dish.price * 0.6, # 对标 Java，默认成本为售价的60%
+        kitchen_note=""              # 对标 Java，默认无备注
+    )
     
     # 2. 告诉数据库：这是新菜，先放到暂存区
     db.add(db_dish)
@@ -56,3 +69,45 @@ def delete_dish(db: Session, dish_id: int):
         db.commit()
         return True
     return False
+
+def update_dish(db: Session, dish_id: int, dish: schemas.DishCreate):
+    """
+    主厨：修改菜品信息
+    (对标 Java: dishService.updateDish)
+    """
+    db_dish = get_dish_by_id(db, dish_id)
+    if not db_dish:
+        raise IllegalArgumentException("菜品不存在！")
+    
+    if dish.price < 0:
+        raise IllegalArgumentException("菜品价格不能为负数！")
+    if not dish.name or not dish.name.strip():
+        raise IllegalArgumentException("菜品名称不能为空！")
+
+    db_dish.name = dish.name
+    db_dish.price = dish.price
+    db_dish.description = dish.description
+    
+    db.commit()
+    db.refresh(db_dish)
+    return db_dish
+
+def search_dishes_by_name(db: Session, keyword: str):
+    """按名称模糊搜索 (对标 Java: searchDishesByName)"""
+    return db.query(models.Dish).filter(models.Dish.name.contains(keyword)).all()
+
+def get_dishes_by_price_less_than(db: Session, max_price: float):
+    """按价格上限筛选 (对标 Java: getDishesByPriceLessThan)"""
+    return db.query(models.Dish).filter(models.Dish.price < max_price).all()
+
+def get_all_dishes_sorted_by_price(db: Session):
+    """按价格升序排序 (对标 Java: getAllDishesSortedByPrice)"""
+    return db.query(models.Dish).order_by(models.Dish.price.asc()).all()
+
+def get_dishes_by_page(db: Session, page: int = 0, size: int = 10):
+    """分页查询 (对标 Java: getDishesByPage)"""
+    # SQLAlchemy 的 offset 和 limit 对应 Java 的 Pageable
+    # 注意：Java 的 Page 从 0 开始，所以这里也是 page * size
+    dishes = db.query(models.Dish).order_by(models.Dish.id.asc()).offset(page * size).limit(size).all()
+    # 为了简化，我们这里直接返回列表。真实的 Page 对象还包含 total_elements 等信息
+    return dishes

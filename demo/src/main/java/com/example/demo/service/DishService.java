@@ -1,7 +1,9 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.DishDTO;
 import com.example.demo.entity.Dish;
 import com.example.demo.repository.DishRepository;
+import com.example.demo.util.DishConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -76,7 +78,18 @@ public class DishService {
     }
 
     /**
-     * 【业务 3】创建新菜品
+     * 【业务 3】创建新菜品（用 DTO）
+     *
+     * @param dto 前端传来的 DTO
+     * @return 创建后的菜品
+     */
+    public Dish createDish(DishDTO dto) {
+        Dish dish = DishConverter.toEntity(dto);
+        return createNewDish(dish);
+    }
+
+    /**
+     * 【业务 3-2】创建新菜品（用 Entity）
      *
      * @param dish 要创建的菜品对象
      * @return 创建后的菜品（包含自动生成的 ID）

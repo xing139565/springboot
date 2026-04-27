@@ -26,3 +26,11 @@ class Dish(Base):
     # 【菜品描述】经典川菜
     # nullable=True 允许为空
     description = Column(String, nullable=True)
+
+    # 【进货成本】
+    # nullable=False 不能为空。对标 Java 的 costPrice
+    cost_price = Column(Float, nullable=False, default=0.0)
+
+    # 【后厨备注】
+    # nullable=True 允许为空。对标 Java 的 kitchenNote
+    kitchen_note = Column(String, nullable=True, default="")
