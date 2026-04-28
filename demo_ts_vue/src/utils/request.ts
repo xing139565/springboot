@@ -7,7 +7,7 @@ import axios from 'axios';
 // 统一拦截后端的报错，并转换为前端的友好提示（比如 Alert弹窗）
 
 const request = axios.create({
-  baseURL: '/api', // 自动走 vite 代理到 http://127.0.0.1:8000/api
+  baseURL: '/api', // 自动走 vite 代理到 http://127.0.0.1:8090/api
   timeout: 5000,
 });
 

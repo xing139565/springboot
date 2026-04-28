@@ -10,17 +10,17 @@ import type { Dish, DishCreate, DishVO } from '../types/dish';
 export const dishApi = {
   // 1. 获取所有菜品列表 (对标 repository.findAll)
   getAllDishes() {
-    return request.get<any, Dish[]>('/dishes/');
+    return request.get<any, Dish[]>('/dishes');
   },
 
   // 1.5 获取带有特价标记的菜品列表 (对标 controller.getAllDishesWithVO)
   getAllDishesVO() {
-    return request.get<any, DishVO[]>('/dishes/with-vo/');
+    return request.get<any, DishVO[]>('/dishes/with-vo');
   },
 
   // 2. 创建新菜品 (对标 repository.save)
   createDish(data: DishCreate) {
-    return request.post<any, Dish>('/dishes/', data);
+    return request.post<any, Dish>('/dishes', data);
   },
 
   // 3. 更新菜品 (对标 repository.save)

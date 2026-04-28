@@ -1,6 +1,6 @@
 <template>
   <div class="dish-view">
-    <h1>🍽️ 餐厅管理系统 (前端架构演示)</h1>
+    <h1>🍽️ 菜品管理 (前端架构演示)</h1>
     <p><strong>概念对标：</strong> 这相当于 Java 里的 Controller，负责响应用户操作和展示界面，不写具体的网络请求，统统丢给 Store (Service) 处理。</p>
     
     <div class="actions">
