@@ -68,6 +68,15 @@ public class Dish {
     private String description;
 
     /**
+     * 【所属分类 ID】
+     * - 关联 Category 表的主键
+     *
+     * 类比：热菜(1)、凉菜(2)
+     */
+    @Column(name = "category_id")
+    private Long categoryId;
+
+    /**
      * 【进货成本】
      * - 🔴 敏感字段！不能给前端看！
      * - 只能在内部使用，用于计算利润
@@ -167,5 +176,13 @@ public class Dish {
 
     public void setKitchenNote(String kitchenNote) {
         this.kitchenNote = kitchenNote;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 }
