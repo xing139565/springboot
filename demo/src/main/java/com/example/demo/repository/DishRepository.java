@@ -42,6 +42,8 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
     // count()           - 统计数量
     // ... 还有很多
 
+    int countByCategoryId(Long categoryId);
+
     // ==================== 自定义查询 ====================
     // 如果想要自定义查询，在这里声明方法名，Spring Data JPA 会自动实现
 

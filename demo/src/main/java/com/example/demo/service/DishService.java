@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.dto.DishDTO;
 import com.example.demo.entity.Dish;
+import com.example.demo.exception.CustomException;
 import com.example.demo.repository.DishRepository;
 import com.example.demo.util.DishConverter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,6 +104,9 @@ public class DishService {
      */
     public Dish createNewDish(Dish dish) {
         // ==================== 业务校验 ====================
+        if(dish.getCategoryId() == null) {
+            throw new CustomException("新增菜品必须选择一个所属分类！");
+        }
         // 价格不能为负数
         if (dish.getPrice() != null && dish.getPrice() < 0) {
             throw new IllegalArgumentException("菜品价格不能为负数！");

@@ -73,7 +73,7 @@ public class Dish {
      *
      * 类比：热菜(1)、凉菜(2)
      */
-    @Column(name = "category_id")
+    @Column(name = "category_id", nullable = false)
     private Long categoryId;
 
     /**
