@@ -33,7 +33,7 @@ public class Dish {
      * 【主键 ID】
      * - @Id：标记这个字段是主键（唯一标识）
      * - @GeneratedValue：主键自动生成策略
-     * - GenerationType.IDENTITY：使用数据库的自增功能（PostgreSQL 的 SERIAL）
+     * - GenerationType.IDENTITY：使用数据库的自增功能（MySQL 的 AUTO_INCREMENT）
      *
      * 类比：菜品的编号，自动生成，不会重复
      */

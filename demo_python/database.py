@@ -4,9 +4,9 @@ from sqlalchemy.ext.declarative import declarative_base
 
 # 【冷库大门密码】
 # 对标 Java: application.properties 里的 spring.datasource.* 配置
-# 这里定义了如何连接到 PostgreSQL 数据库 (studyboot)
-# 格式: postgresql://用户名:密码@主机地址:端口/数据库名
-SQLALCHEMY_DATABASE_URL = "postgresql://postgres:root@localhost:5432/studyboot"
+# 这里定义了如何连接到 MySQL 数据库 (studyboot)
+# 格式: mysql+pymysql://用户名:密码@主机地址:端口/数据库名
+SQLALCHEMY_DATABASE_URL = "mysql+pymysql://root:root@localhost:3306/studyboot"
 
 # 【建造一条通往冷库的高速公路】
 # Engine 是底层引擎，负责真正和数据库说话
