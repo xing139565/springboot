@@ -3,6 +3,7 @@ package com.example.demo.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.example.demo.exception.UserNotFoundException;
 import org.springframework.stereotype.Service;
 import com.example.demo.dto.UserCreateDTO;
 
@@ -14,31 +15,46 @@ import com.example.demo.vo.UserVO;
 public class UserService {
     private final UserRepository userRepository;
 
-    UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
     public UserVO addUser(UserCreateDTO dto) {
-        if (dto.getUsername() == null || dto.getUsername().trim().isEmpty()) {
+        String username = dto.getUsername();
+
+        if (username == null || username.trim().isEmpty()) {
             throw new IllegalArgumentException("用户名不能为空！");
         }
 
-        if (!userRepository.findByUsername(dto.getUsername()).isEmpty()) {
+        username = username.trim();
+
+        if (userRepository.existsByUsername(username)) {
             throw new IllegalArgumentException("用户名已存在！");
         }
 
-        User user = new User(dto.getUsername(), dto.getEmail());
+        User user = new User(username, dto.getEmail());
 
-        User saveUser = userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
-        return new UserVO(saveUser.getId(), saveUser.getUsername(), saveUser.getEmail());
+        return new UserVO(savedUser.getId(), savedUser.getUsername(), savedUser.getEmail());
     }
 
-    public Optional<User> getUserById(Long id) {
-        return userRepository.findById(id);
+    public User getUserById(Long id) {
+        Optional<User> queryResult = userRepository.findById(id);
+
+        if (queryResult.isEmpty()) {
+            throw new UserNotFoundException("没有该用户，id：" + id);
+        }
+
+        return queryResult.get();
     }
 
-    public List<User> getAllUser() {
+    public void deleteUser(Long id) {
+        User user = getUserById(id);
+        userRepository.delete(user);
+    }
+
+    public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 

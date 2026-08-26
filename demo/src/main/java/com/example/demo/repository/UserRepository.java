@@ -1,9 +1,6 @@
 package com.example.demo.repository;
 
 import com.example.demo.entity.User;
-
-import java.util.List;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -18,5 +15,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // count()
 
     // 自定义查询方法
-    List<User> findByUsername(String username);
+    boolean existsByUsername(String username);
 }
