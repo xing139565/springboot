@@ -23,7 +23,7 @@ public class UserService {
             throw new IllegalArgumentException("用户名不能为空！");
         }
 
-        if (userRepository.findByUsername(dto.getUsername()) != null) {
+        if (!userRepository.findByUsername(dto.getUsername()).isEmpty()) {
             throw new IllegalArgumentException("用户名已存在！");
         }
 
