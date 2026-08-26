@@ -18,6 +18,9 @@ importers:
         specifier: ^3.5.32
         version: 3.5.33(typescript@6.0.3)
     devDependencies:
+      '@openai/sites-vite-plugin':
+        specifier: ^0.2.0
+        version: 0.2.0(vite@8.0.10(@types/node@24.12.2))
       '@types/node':
         specifier: ^24.12.2
         version: 24.12.2
@@ -73,6 +76,12 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1
       '@emnapi/runtime': ^1.7.1
+
+  '@openai/sites-vite-plugin@0.2.0':
+    resolution: {integrity: sha512-4ThLMW9eaf2gd+SqBwHmqBONKBAbQ2BuOFev7mHq7Y2W5mm/rfVJOSjcgQIsY2PqdXxXNZ4Yd0+s0DlSUYehag==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      vite: ^8.0.0
 
   '@oxc-project/types@0.127.0':
     resolution: {integrity: sha512-aIYXQBo4lCbO4z0R3FHeucQHpF46l2LbMdxRvqvuRuW2OxdnSkcng5B8+K12spgLDj93rtN3+J2Vac/TIO+ciQ==}
@@ -639,6 +648,10 @@ snapshots:
       '@emnapi/runtime': 1.10.0
       '@tybys/wasm-util': 0.10.1
     optional: true
+
+  '@openai/sites-vite-plugin@0.2.0(vite@8.0.10(@types/node@24.12.2))':
+    dependencies:
+      vite: 8.0.10(@types/node@24.12.2)
 
   '@oxc-project/types@0.127.0': {}
 
