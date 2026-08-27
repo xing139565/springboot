@@ -39,6 +39,25 @@ public class UserService {
         return new UserVO(savedUser.getId(), savedUser.getUsername(), savedUser.getEmail());
     }
 
+    public UserVO updateUser(Long id,UserCreateDTO dto) {
+        Optional<User> queryResult = userRepository.findById(id);
+        if(queryResult.isEmpty()) {
+            throw new UserNotFoundException("没有该用户，id:" +id);
+        }
+        String username = dto.getUsername();
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("用户名不能为空");
+        }
+
+        username = username.trim();
+
+        User user = new User(username, dto.getEmail());
+
+        User savedUser = userRepository.save(user);
+
+        return new UserVO(savedUser.getId(), savedUser.getUsername(), savedUser.getEmail());
+    }
+
     public User getUserById(Long id) {
         Optional<User> queryResult = userRepository.findById(id);
 

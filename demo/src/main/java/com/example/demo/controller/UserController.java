@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 @RequestMapping("/api/user")
@@ -27,6 +28,11 @@ public class UserController {
     @PostMapping
     public UserVO addUser(@RequestBody UserCreateDTO dto) {
         return userService.addUser(dto);
+    }
+
+    @PutMapping("/{id}")
+    public UserVO putMethodName(@PathVariable Long id,@RequestBody UserCreateDTO dto) {
+        return userService.updateUser(id,dto);
     }
 
     /**
