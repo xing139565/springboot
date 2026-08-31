@@ -21,6 +21,7 @@ public class UserService {
 
     public UserVO addUser(UserCreateDTO dto) {
         String username = dto.getUsername();
+        String email = dto.getEmail();
 
         if (username == null || username.trim().isEmpty()) {
             throw new IllegalArgumentException("用户名不能为空！");
@@ -32,6 +33,10 @@ public class UserService {
             throw new IllegalArgumentException("用户名已存在！");
         }
 
+        if(email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("邮箱不能为空");
+        }
+
         User user = new User(username, dto.getEmail());
 
         User savedUser = userRepository.save(user);
@@ -40,18 +45,28 @@ public class UserService {
     }
 
     public UserVO updateUser(Long id,UserCreateDTO dto) {
-        Optional<User> queryResult = userRepository.findById(id);
-        if(queryResult.isEmpty()) {
-            throw new UserNotFoundException("没有该用户，id:" +id);
-        }
         String username = dto.getUsername();
+        String email = dto.getEmail();
+
         if (username == null || username.trim().isEmpty()) {
             throw new IllegalArgumentException("用户名不能为空");
         }
 
         username = username.trim();
 
-        User user = new User(username, dto.getEmail());
+        User user = getUserById(id);
+
+        if(userRepository.existsByUsernameAndIdNot(username, id)) {
+            throw new IllegalArgumentException("用户名已被其它用户使用");
+        }
+
+        if(email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("邮箱不能为空");
+        }
+
+        user.setUsername(username);
+
+        user.setEmail(dto.getEmail());
 
         User savedUser = userRepository.save(user);
 
