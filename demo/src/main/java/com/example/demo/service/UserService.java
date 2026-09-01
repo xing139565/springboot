@@ -92,4 +92,15 @@ public class UserService {
         return userRepository.findAll();
     }
 
+    /**
+     * 模糊查询姓名
+     */
+    public List<User> getUserByName(String username) {
+        List<User> queryResult = userRepository.findByUsernameContaining(username);
+        if(queryResult.isEmpty()) {
+            throw new UserNotFoundException("沒有找到用戶："+username);
+        }
+        return queryResult;
+    }
+
 }
