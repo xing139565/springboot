@@ -55,8 +55,8 @@ public class UserController {
      * 模糊查询姓名
      */
     @GetMapping("/search")
-    public List<User> getUserByName(@RequestParam String username) {
-        return userService.getUserByName(username);
+    public List<UserVO> getUserByNameOrEmail(@RequestParam String keyword) {
+        return userService.searchUserOrEmail(keyword);
     }
 
 

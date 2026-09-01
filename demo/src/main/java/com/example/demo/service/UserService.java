@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -93,14 +94,31 @@ public class UserService {
     }
 
     /**
-     * 模糊查询姓名
+     * 模糊查询
      */
-    public List<User> getUserByName(String username) {
-        List<User> queryResult = userRepository.findByUsernameContaining(username);
-        if(queryResult.isEmpty()) {
-            throw new UserNotFoundException("沒有找到用戶："+username);
+
+    public List<UserVO> searchUserOrEmail(String keyword) {
+        if (keyword == null ||keyword.trim().isEmpty()) {
+            throw new IllegalArgumentException("搜索关键字不能为空");
         }
-        return queryResult;
+
+        keyword = keyword.trim();
+
+        List<User> users = userRepository.findByUsernameContainingIgnoreCaseOrEmailContainingIgnoreCase(keyword,keyword);
+
+        List<UserVO> result = new ArrayList<UserVO>();
+
+        for(User user : users) {
+            UserVO userVO = new UserVO(
+                    user.getId(),
+                    user.getUsername(),
+                    user.getEmail()
+            );
+
+            result.add(userVO);
+        }
+
+        return result;
     }
 
 }
