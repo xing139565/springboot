@@ -59,6 +59,18 @@ public class UserController {
         return userService.searchUserOrEmail(keyword);
     }
 
+    /**
+     * 判断是否有这个用户名
+     */
+    @GetMapping("/check-username")
+    public Map<String, Object> checkUsername(@RequestParam String username) {
+        Boolean available = userService.isUsernameAvailable(username);
+        Map<String, Object> response = new HashMap<String,Object>();
+        response.put("username", username.trim());
+        response.put("available", available);
+        return response;
+    }
+
 
 
 }

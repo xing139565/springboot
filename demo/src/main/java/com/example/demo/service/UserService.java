@@ -121,4 +121,23 @@ public class UserService {
         return result;
     }
 
+    /**
+     * 检查用户名是否可用
+     */
+    public boolean isUsernameAvailable(String username) {
+        //检查用户名
+        if(username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("用户名不能为空");
+        }
+
+        //去除前后空格
+        username = username.trim();
+
+        //查询数据库中是否存在这个用户名
+        boolean exists = userRepository.existsByUsername(username);
+
+        //存在代表不可用，不存在代表可用
+        return !exists;
+    }
+
 }
