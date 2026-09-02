@@ -72,5 +72,18 @@ public class UserController {
     }
 
 
+    /**
+     * 判断是否有这个email
+     */
+    @GetMapping("/check-email")
+    public Map<String, Object> checkEmail(@RequestParam String email) {
+        Boolean available = userService.isEmailAvailable(email);
+        Map<String, Object> response = new HashMap<>();
+        response.put("email",email.trim());
+        response.put("available",available);
+        return response;
+    }
+
+
 
 }

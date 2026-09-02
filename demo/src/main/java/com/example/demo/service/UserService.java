@@ -140,4 +140,22 @@ public class UserService {
         return !exists;
     }
 
+    /**
+     * 检查邮箱是否可用
+     */
+    public boolean isEmailAvailable(String email) {
+        if(email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("email不能为空");
+        }
+
+        //去除前后空格
+        email = email.trim();
+
+        //查询数据库中是否存在这个邮箱
+        boolean exists = userRepository.existsByEmail(email);
+
+        //存在代表不可用，不存在代表可用
+        return !exists;
+    }
+
 }
