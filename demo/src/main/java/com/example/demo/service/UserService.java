@@ -3,8 +3,13 @@ package com.example.demo.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.SortedMap;
 
 import com.example.demo.exception.UserNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import com.example.demo.dto.UserCreateDTO;
 
@@ -94,6 +99,27 @@ public class UserService {
     }
 
     /**
+     * 用户列表分页
+     */
+    public Page<User> getPageListUser(int pageNumber, int size) {
+        if(pageNumber < 0) {
+            throw new IllegalArgumentException("页码不能小于0");
+        }
+        if(size < 1 || size >50) {
+            throw new IllegalArgumentException("每页数量必须在1到50之间");
+        }
+        //按照用户id升序排列
+        Sort sort = Sort.by(Sort.Direction.ASC, "id");
+        //创建分页条件
+        Pageable pageable = PageRequest.of(pageNumber, size, sort);
+
+        //执行分页查询
+        Page<User> userPage = userRepository.findAll(pageable);
+
+        return userPage;
+    }
+
+    /**
      * 模糊查询
      */
 
@@ -157,5 +183,6 @@ public class UserService {
         //存在代表不可用，不存在代表可用
         return !exists;
     }
+
 
 }

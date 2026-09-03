@@ -5,6 +5,7 @@ import com.example.demo.entity.User;
 import com.example.demo.service.UserService;
 import com.example.demo.vo.UserVO;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -60,6 +61,19 @@ public class UserController {
     @GetMapping
     public List<User> getAllUsers() {
         return userService.getAllUsers();
+    }
+
+
+    /**
+     * 分页查询
+     */
+    @GetMapping("/page")
+    public Page<User> getPageUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size
+    ) {
+        Page<User> userPage = userService.getPageListUser(page,size);
+        return userPage;
     }
 
     /**
