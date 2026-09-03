@@ -4,6 +4,7 @@ import com.example.demo.dto.UserCreateDTO;
 import com.example.demo.entity.User;
 import com.example.demo.service.UserService;
 import com.example.demo.vo.UserVO;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,12 +20,12 @@ public class UserController {
     private UserService userService;
 
     @PostMapping
-    public UserVO addUser(@RequestBody UserCreateDTO dto) {
+    public UserVO addUser(@Valid @RequestBody UserCreateDTO dto) {
         return userService.addUser(dto);
     }
 
     @PutMapping("/{id}")
-    public UserVO putMethodName(@PathVariable Long id,@RequestBody UserCreateDTO dto) {
+    public UserVO putMethodName(@PathVariable Long id, @Valid @RequestBody UserCreateDTO dto) {
         return userService.updateUser(id,dto);
     }
 
