@@ -5,9 +5,16 @@ import com.example.demo.entity.User;
 import com.example.demo.service.UserService;
 import com.example.demo.vo.UserVO;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,8 +23,11 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
     @PostMapping
     public UserVO addUser(@Valid @RequestBody UserCreateDTO dto) {
@@ -25,8 +35,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserVO putMethodName(@PathVariable Long id, @Valid @RequestBody UserCreateDTO dto) {
-        return userService.updateUser(id,dto);
+    public UserVO updateUser(@PathVariable Long id, @Valid @RequestBody UserCreateDTO dto) {
+        return userService.updateUser(id, dto);
     }
 
     /**
@@ -65,8 +75,8 @@ public class UserController {
      */
     @GetMapping("/check-username")
     public Map<String, Object> checkUsername(@RequestParam String username) {
-        Boolean available = userService.isUsernameAvailable(username);
-        Map<String, Object> response = new HashMap<String,Object>();
+        boolean available = userService.isUsernameAvailable(username);
+        Map<String, Object> response = new HashMap<>();
         response.put("username", username.trim());
         response.put("available", available);
         return response;
@@ -78,10 +88,10 @@ public class UserController {
      */
     @GetMapping("/check-email")
     public Map<String, Object> checkEmail(@RequestParam String email) {
-        Boolean available = userService.isEmailAvailable(email);
+        boolean available = userService.isEmailAvailable(email);
         Map<String, Object> response = new HashMap<>();
-        response.put("email",email.trim());
-        response.put("available",available);
+        response.put("email", email.trim());
+        response.put("available", available);
         return response;
     }
 
